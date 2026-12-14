@@ -91,9 +91,9 @@ function editTask(index) {
     li.className = "";
     li.innerHTML = `
         <div class="edit-group">
-            <input class="edit-text" type="text" value="${task.text}" />
+            <input class="edit-text" type="text" value="${escapeHtml(task.text)}" />
             <div class="edit-row">
-                <input class="edit-date" type="date" value="${task.dueDate || ""}" />
+                <input class="edit-date" type="date" value="${escapeHtml(task.dueDate || "")}" />
                 <select class="edit-priority">
                     <option value="Low" ${priority === "Low" ? "selected" : ""}>Low</option>
                     <option value="Medium" ${priority === "Medium" ? "selected" : ""}>Medium</option>
