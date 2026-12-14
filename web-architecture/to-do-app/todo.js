@@ -1,3 +1,13 @@
+// Escape user-controlled text before inserting it into HTML (prevents XSS).
+function escapeHtml(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
 let tasks = [];
 let deleted = [];
 let completed = [];
@@ -118,18 +128,18 @@ function renderTasks() {
         const overdue = isOverdue(task.dueDate);
         const dateLabel = task.dueDate
             ? `<span class="due-date ${overdue ? "overdue" : ""}">
-                ${overdue ? "Overdue: " : "Due: "}${formatDate(task.dueDate)}
+                ${overdue ? "Overdue: " : "Due: "}${escapeHtml(formatDate(task.dueDate))}
                </span>`
             : "";
         const priority = task.priority || "Medium";
 
         li.innerHTML = `
             <div class="task-info">
-                <span class="task-text">${task.text}</span>
+                <span class="task-text">${escapeHtml(task.text)}</span>
                 ${dateLabel}
             </div>
             <div class="task-actions">
-                <span class="priority-badge priority-${priority.toLowerCase()}">${priority}</span>
+                <span class="priority-badge priority-${escapeHtml(priority.toLowerCase())}">${escapeHtml(priority)}</span>
                 <button class="complete-btn" onclick="completeTask(${index})" title="Mark as complete">✓</button>
                 <button class="edit-btn" onclick="editTask(${index})">✎</button>
                 <button onclick="deleteTask(${index})">✕</button>
@@ -155,14 +165,14 @@ function renderCompleted() {
         const li = document.createElement("li");
         li.innerHTML = `
             <div class="task-info">
-                <span class="task-text">${task.text}</span>
+                <span class="task-text">${escapeHtml(task.text)}</span>
                 <div class="completed-meta">
-                    <span>Due: ${dueDate}</span>
-                    <span>Completed: ${completedDate}</span>
+                    <span>Due: ${escapeHtml(dueDate)}</span>
+                    <span>Completed: ${escapeHtml(completedDate)}</span>
                 </div>
             </div>
             <div class="task-actions">
-                <span class="priority-badge priority-${priority.toLowerCase()}">${priority}</span>
+                <span class="priority-badge priority-${escapeHtml(priority.toLowerCase())}">${escapeHtml(priority)}</span>
                 <button class="restore-btn" onclick="uncompleteTask(${index})">↩ Undo</button>
             </div>
         `;
@@ -181,9 +191,9 @@ function editTask(index) {
     li.className = "";
     li.innerHTML = `
         <div class="edit-group">
-            <input class="edit-text" type="text" value="${task.text}" />
+            <input class="edit-text" type="text" value="${escapeHtml(task.text)}" />
             <div class="edit-row">
-                <input class="edit-date" type="date" value="${task.dueDate || ""}" />
+                <input class="edit-date" type="date" value="${escapeHtml(task.dueDate || "")}" />
                 <select class="edit-priority">
                     <option value="Low" ${priority === "Low" ? "selected" : ""}>Low</option>
                     <option value="Medium" ${priority === "Medium" ? "selected" : ""}>Medium</option>
@@ -276,14 +286,14 @@ function renderArchived() {
         const li = document.createElement("li");
         li.innerHTML = `
             <div class="task-info">
-                <span class="task-text">${task.text}</span>
+                <span class="task-text">${escapeHtml(task.text)}</span>
                 <div class="completed-meta">
-                    <span>Due: ${dueDate}</span>
-                    <span>Completed: ${completedDate}</span>
+                    <span>Due: ${escapeHtml(dueDate)}</span>
+                    <span>Completed: ${escapeHtml(completedDate)}</span>
                 </div>
             </div>
             <div class="task-actions">
-                <span class="priority-badge priority-${priority.toLowerCase()}">${priority}</span>
+                <span class="priority-badge priority-${escapeHtml(priority.toLowerCase())}">${escapeHtml(priority)}</span>
             </div>
         `;
 
@@ -302,7 +312,7 @@ function renderDeleted() {
         const overdue = isOverdue(task.dueDate);
         const dateLabel = task.dueDate
             ? `<span class="due-date ${overdue ? "overdue" : ""}">
-                ${overdue ? "Overdue: " : "Due: "}${formatDate(task.dueDate)}
+                ${overdue ? "Overdue: " : "Due: "}${escapeHtml(formatDate(task.dueDate))}
                </span>`
             : "";
         const priority = task.priority || "Medium";
@@ -310,11 +320,11 @@ function renderDeleted() {
         const li = document.createElement("li");
         li.innerHTML = `
             <div class="task-info">
-                <span class="task-text">${task.text}</span>
+                <span class="task-text">${escapeHtml(task.text)}</span>
                 ${dateLabel}
             </div>
             <div class="task-actions">
-                <span class="priority-badge priority-${priority.toLowerCase()}">${priority}</span>
+                <span class="priority-badge priority-${escapeHtml(priority.toLowerCase())}">${escapeHtml(priority)}</span>
                 <button onclick="restoreTask(${index})">Restore</button>
             </div>
         `;

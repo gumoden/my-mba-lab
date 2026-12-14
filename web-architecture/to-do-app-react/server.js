@@ -6,8 +6,7 @@ const app = express();
 const PORT = 3000;
 const DB_FILE = path.join(__dirname, "tasks.json");
 
-// Serve static files (todo.html, todo.css, todo.js)
-app.use(express.static(__dirname));
+// API only: the UI is served by Vite (npm run dev:ui), which proxies /tasks here.
 
 // Parse incoming JSON from the browser
 app.use(express.json());
@@ -24,10 +23,14 @@ app.get("/tasks", (req, res) => {
 // POST /tasks — save tasks to file
 app.post("/tasks", (req, res) => {
     const tasks = req.body;
+    if (!Array.isArray(tasks)) {
+        return res.status(400).json({ error: "Expected an array of tasks." });
+    }
     fs.writeFileSync(DB_FILE, JSON.stringify(tasks, null, 2));
     res.json({ success: true });
 });
 
-app.listen(PORT, () => {
+// Listen on localhost only, so other devices on your network can't read or overwrite tasks.
+app.listen(PORT, "127.0.0.1", () => {
     console.log("Server running at http://localhost:" + PORT);
 });

@@ -12,6 +12,7 @@ const container = client.database("budgetdb").container("budgetdata");
 app.use(helmet({
     referrerPolicy: { policy: "same-origin" }
 }));
+app.disable("x-powered-by");
 app.use(express.json());
 
 app.get("/budget", async (req, res) => {
@@ -31,7 +32,7 @@ app.post("/budget", async (req, res) => {
         res.json({ success: true });
     } catch (err) {
         console.error("POST /budget error:", err.message);
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: "Could not save budget." });
     }
 });
 
